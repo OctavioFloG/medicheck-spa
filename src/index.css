@@ -119,6 +119,8 @@ table {
 
 th,
 td {
+  /* Alinear horizontalmente */
+  text-align: left;
   padding: 0.5rem 0.75rem;
   border-bottom: 1px solid #1f2937;
 }
@@ -182,7 +184,14 @@ td {
     text-align: center;
   }
 
-  .panel-grid {
-    grid-template-columns: 1fr;
+  .form-inline {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
   }
+
+  .form-inline input {
+    flex: 1;
+  }
+
 }

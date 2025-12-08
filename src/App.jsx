@@ -22,6 +22,8 @@ function App() {
   const [temperatura, setTemperatura] = useState('');
   const [ritmoCardiaco, setRitmoCardiaco] = useState('');
   const [stats, setStats] = useState({ pacientesCount: 0, medicionesCount: 0 });
+  const [nuevoNombre, setNuevoNombre] = useState('');
+  const [nuevoUid, setNuevoUid] = useState('');
 
   // datos para gráficas
   const [tempByDate, setTempByDate] = useState([]);
@@ -130,6 +132,29 @@ function App() {
     setLoading(false);
   };
 
+  const savePaciente = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    const { error } = await supabase.from('pacientes').insert({
+      nombre: nuevoNombre.trim(),
+      tarjeta_uid: nuevoUid.trim(),
+    });
+
+    if (error) {
+      setError(error.message);
+    } else {
+      setNuevoNombre('');
+      setNuevoUid('');
+      await loadPacientes(); // refresca la tabla
+      const updatedStats = await getDashboardStats(); // actualiza cards
+      setStats(updatedStats);
+    }
+
+    setLoading(false);
+  };
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -226,6 +251,25 @@ function App() {
         {view === 'pacientes' && (
           <section className="panel">
             <h2>Pacientes</h2>
+
+            <form onSubmit={savePaciente} className="form form-inline">
+              <input
+                placeholder="Nombre del paciente"
+                value={nuevoNombre}
+                onChange={(e) => setNuevoNombre(e.target.value)}
+                required
+              />
+              <input
+                placeholder="Tarjeta UID"
+                value={nuevoUid}
+                onChange={(e) => setNuevoUid(e.target.value)}
+                required
+              />
+              <button type="submit" disabled={loading}>
+                Registrar paciente
+              </button>
+            </form>
+
             <table>
               <thead>
                 <tr>
@@ -248,7 +292,7 @@ function App() {
         )}
 
         {view === 'mediciones' && (
-          <section className="panel panel-grid">
+          <section className="panel">
             <div>
               <h2>Registrar medición</h2>
               <form onSubmit={saveMedicion} className="form">
